@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASCII Gradient Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">🎨</div>
+    <div>
+      <h1>ASCII Gradient Studio</h1>
+      <p>ANSI-aware · Live gradient · Selection editing · Line reorder</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn ghost" id="btnClear">Clear</button>
+    <button class="btn soft"   id="btnSample">Sample</button>
+    <button class="btn soft"   id="btnCopy" disabled>Copy ANSI</button>
+    <button class="btn primary" id="btnDownload" disabled>Download</button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <aside class="col col-left">
+
+    <section class="panel">
+      <header class="panel-head"><h2>Input</h2></header>
+      <div class="panel-body">
+        <div class="drop" id="drop">
+          <div class="drop-icon">📄</div>
+          <p>Drop a <b>.txt / .ans</b> file or click to browse</p>
+          <input type="file" id="file" accept=".txt,.ans,.ascii,text/plain" hidden>
+        </div>
+        <label class="small-label" for="asciiInput">Or paste ASCII art</label>
+        <textarea id="asciiInput" spellcheck="false" placeholder="Paste ASCII art — ANSI codes are detected automatically..."></textarea>
+      </div>
+    </section>
+
+    <section class="panel">
+      <header class="panel-head"><h2>Global Gradient</h2><span class="badge live">LIVE</span></header>
+      <div class="panel-body">
+
+        <div class="field">
+          <label>Colors</label>
+          <div class="chips" id="colorCountGroup">
+            <button class="chip on" data-v="2">2</button>
+            <button class="chip"    data-v="3">3</button>
+            <button class="chip"    data-v="4">4</button>
+          </div>
+        </div>
+
+        <div class="color-slots" id="colorSlots">
+          <div class="color-slot" data-idx="0">
+            <label class="small-label">1</label>
+            <input type="color" id="c0" value="#4b0082">
+            <input type="text" class="hex" id="h0" value="#4B0082" maxlength="7">
+          </div>
+          <div class="color-slot" data-idx="1">
+            <label class="small-label">2</label>
+            <input type="color" id="c1" value="#e879f9">
+            <input type="text" class="hex" id="h1" value="#E879F9" maxlength="7">
+          </div>
+          <div class="color-slot" data-idx="2" style="display:none">
+            <label class="small-label">3</label>
+            <input type="color" id="c2" value="#22d3ee">
+            <input type="text" class="hex" id="h2" value="#22D3EE" maxlength="7">
+          </div>
+          <div class="color-slot" data-idx="3" style="display:none">
+            <label class="small-label">4</label>
+            <input type="color" id="c3" value="#fbbf24">
+            <input type="text" class="hex" id="h3" value="#FBBF24" maxlength="7">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Direction</label>
+          <div class="chips" id="dirGroup">
+            <button class="chip on" data-v="vertical">Vertical</button>
+            <button class="chip"    data-v="horizontal">Horizontal</button>
+            <button class="chip"    data-v="diagonal">Diagonal</button>
+            <button class="chip"    data-v="radial">Radial</button>
+            <button class="chip"    data-v="perline">Per-line</button>
+            <button class="chip"    data-v="pulse">Pulse</button>
+            <button class="chip"    data-v="cycle">Cycle</button>
+            <button class="chip"    data-v="random">Random</button>
+            <button class="chip"    data-v="rainbow">Rainbow</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Color Mode</label>
+          <div class="chips" id="modeGroup">
+            <button class="chip on" data-v="truecolor">Truecolor</button>
+            <button class="chip"    data-v="256">256 Colors</button>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <span>Preserve file colors</span>
+            <small id="preserveHint" class="hint-inline"></small>
+          </div>
+          <div class="toggle" id="tgPreserve"></div>
+        </div>
+        <div class="toggle-row">
+          <span>Auto-apply changes</span>
+          <div class="toggle on" id="tgAuto"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <header class="panel-head"><h2>Presets</h2></header>
+      <div class="panel-body">
+        <div class="presets" id="presets">
+          <button class="preset" data-s="#4b0082" data-e="#e879f9">Purple</button>
+          <button class="preset" data-s="#064e3b" data-e="#34d399">Matrix</button>
+          <button class="preset" data-s="#7f1d1d" data-e="#f87171">Crimson</button>
+          <button class="preset" data-s="#0c4a6e" data-e="#38bdf8">Ocean</button>
+          <button class="preset" data-s="#78350f" data-e="#fbbf24">Amber</button>
+          <button class="preset" data-s="#1e1b4b" data-e="#a5b4fc">Indigo</button>
+          <button class="preset" data-s="#000000" data-e="#ffffff">Mono</button>
+          <button class="preset" data-s="#831843" data-e="#f9a8d4">Rose</button>
+        </div>
+      </div>
+    </section>
+
+  </aside>
+
+  <section class="col col-center">
+    <section class="panel preview-panel">
+      <header class="panel-head">
+        <h2>Live Preview</h2>
+        <span class="subtle">Select text · drag ⠿ to reorder lines</span>
+      </header>
+      <div class="preview-scroll">
+        <div class="preview" id="preview" tabindex="0"></div>
+      </div>
+      <footer class="statusbar" id="status">
+        <span>Lines: <b>—</b></span>
+        <span>Chars: <b>—</b></span>
+        <span>Direction: <b>—</b></span>
+        <span>Mode: <b>—</b></span>
+      </footer>
+    </section>
+  </section>
+
+  <aside class="col col-right">
+
+    <section class="panel">
+      <header class="panel-head"><h2>Selection</h2></header>
+      <div class="panel-body">
+        <p class="hint">
+          Select text in the preview → then <b>color</b> it, <b>edit</b> the text, or <b>move</b> the block.
+        </p>
+
+        <div class="sel-box" id="selBox">
+          <div class="sel-lbl">Selected</div>
+          <div class="sel-val" id="selVal">—</div>
+        </div>
+
+        <div class="field">
+          <label>Solid Color</label>
+          <div class="solid-row">
+            <input type="color" id="cSolid" value="#ffffff">
+            <input type="text" class="hex" id="hSolid" value="#FFFFFF" maxlength="7">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Mini Gradient</label>
+          <div class="color-pair">
+            <div><input type="color" id="cSelA" value="#22c55e"></div>
+            <div><input type="color" id="cSelB" value="#4ade80"></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Apply as</label>
+          <div class="chips" id="selModeGroup">
+            <button class="chip on" data-v="solid">Solid</button>
+            <button class="chip"    data-v="gradient">Gradient</button>
+          </div>
+        </div>
+
+        <button class="btn primary wide" id="btnApply" disabled>Apply Color</button>
+
+        <div class="btn-grid">
+          <button class="btn soft sm" id="btnEdit" disabled>✎ Edit Text</button>
+          <button class="btn soft sm" id="btnClearSel" disabled>✕ Clear Color</button>
+          <button class="btn soft sm" id="btnUp" disabled>↑ Move Up</button>
+          <button class="btn soft sm" id="btnDown" disabled>↓ Move Down</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <header class="panel-head"><h2>Tips</h2></header>
+      <div class="panel-body">
+        <p class="hint">
+          • Files with ANSI colors are auto-detected<br>
+          • <b>Preserve file colors</b> keeps originals<br>
+          • Turn it off to apply the global gradient<br>
+          • Drag ⠿ to reorder any line<br>
+          • Select text → <b>Edit Text</b> to change content<br>
+          • Regions clear when you move lines
+        </p>
+      </div>
+    </section>
+
+  </aside>
+
+</main>
+
+<div class="quickbar" id="quickbar">
+  <span class="quickbar-title">Quick</span>
+  <input type="color" id="qColor" value="#ffffff">
+  <button class="btn primary xs" id="qSolid">Solid</button>
+  <button class="btn soft    xs" id="qGrad">Grad</button>
+  <button class="btn ghost   xs" id="qEdit">✎</button>
+  <button class="btn ghost   xs" id="qClose">✕</button>
+</div>
+
+<div class="modal-bg" id="editModal">
+  <div class="modal">
+    <header class="modal-head">
+      <h3>Edit Selected Text</h3>
+      <button class="btn ghost sm" id="editClose">✕</button>
+    </header>
+    <div class="modal-body">
+      <textarea id="editArea" spellcheck="false"></textarea>
+    </div>
+    <footer class="modal-foot">
+      <button class="btn ghost" id="editCancel">Cancel</button>
+      <button class="btn primary" id="editApply">Apply</button>
+    </footer>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+<script src="image-ansi.js"></script>
+</body>
+</html>
